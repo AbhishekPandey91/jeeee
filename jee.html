@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Mains Practice Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface2: #21262d;
+            --border: #30363d;
+            --accent: #f0a500;
+            --accent2: #e05252;
+            --green: #3fb950;
+            --blue: #58a6ff;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --radius: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 1px;
+        }
+        .header-meta { font-size: 13px; color: var(--muted); }
+
+        .timer-box {
+            background: var(--accent2);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: var(--radius);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: none;
+        }
+        .timer-box.warn { animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+        /* ── START SCREEN ── */
+        #startScreen {
+            max-width: 520px;
+            margin: 80px auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 48px 40px;
+            text-align: center;
+        }
+        #startScreen h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 28px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 28px 0;
+            text-align: left;
+        }
+        .info-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            font-size: 13px;
+        }
+        .info-item strong { display: block; color: var(--accent); font-size: 18px; margin-bottom: 2px; font-family:'Rajdhani',sans-serif; }
+        #nameInput {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 18px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        #nameInput:focus { border-color: var(--accent); }
+        .btn-start {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: #0d1117;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        .btn-start:hover { opacity: .85; }
+
+        /* ── TEST SCREEN ── */
+        #testScreen { display: none; }
+
+        .test-layout {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 0;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            align-items: start;
+        }
+
+        /* Question panel */
+        .q-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            margin-right: 20px;
+        }
+        .q-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .q-num {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .q-type-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+        .badge-mcq { background: rgba(88,166,255,.15); color: var(--blue); border: 1px solid rgba(88,166,255,.3); }
+        .badge-int { background: rgba(240,165,0,.15); color: var(--accent); border: 1px solid rgba(240,165,0,.3); }
+
+        .q-img {
+            max-width: 100%;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        /* MCQ Options */
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+            font-size: 15px;
+            user-select: none;
+        }
+        .option:hover { border-color: var(--blue); background: rgba(88,166,255,.06); }
+        .option.selected { border-color: var(--accent); background: rgba(240,165,0,.1); color: var(--accent); }
+        .opt-letter {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px; font-weight: 700;
+            flex-shrink: 0;
+            transition: border-color .15s, color .15s;
+        }
+        .option.selected .opt-letter { border-color: var(--accent); color: var(--accent); }
+
+        /* Integer input */
+        .int-input-wrap { margin-top: 10px; }
+        .int-input-wrap label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+        .int-input {
+            width: 100%;
+            max-width: 280px;
+            padding: 14px 16px;
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 22px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 2px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .int-input:focus { border-color: var(--accent); }
+        .int-hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+        /* Navigation buttons */
+        .nav-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 28px;
+            gap: 10px;
+        }
+        .nav-btn {
+            padding: 11px 28px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s;
+            letter-spacing: .5px;
+        }
+        .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+        .btn-prev { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .btn-next { background: var(--blue); color: #0d1117; }
+        .btn-clear { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size:14px; padding: 11px 18px; }
+        .btn-submit { background: var(--accent2); color: #fff; display:none; }
+        .nav-btn:hover:not(:disabled) { opacity: .82; }
+
+        /* ── SIDE PANEL ── */
+        .side-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: sticky;
+            top: 80px;
+        }
+        .side-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+        .q-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .q-dot {
+            aspect-ratio: 1;
+            border-radius: 5px;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s;
+        }
+        .q-dot:hover { border-color: var(--blue); }
+        .q-dot.active { border-color: var(--blue); background: rgba(88,166,255,.15); color: var(--blue); }
+        .q-dot.answered { background: var(--green); border-color: var(--green); color: #0d1117; }
+        .q-dot.answered.active { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+        .legend { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .leg-dot { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+        .leg-answered { background: var(--green); }
+        .leg-active { background: rgba(88,166,255,.3); border: 1.5px solid var(--blue); }
+        .leg-unattempted { background: var(--surface2); border: 1.5px solid var(--border); }
+
+        /* ── RESULT ── */
+        #resultScreen {
+            display: none;
+            max-width: 640px;
+            margin: 60px auto;
+            padding: 0 16px;
+            text-align: center;
+        }
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+        }
+        .result-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 30px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .student-name-result { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+        .score-display {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .score-out { color: var(--muted); font-size: 14px; margin-top: 4px; margin-bottom: 32px; }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .stat-box {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 10px;
+        }
+        .stat-num {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+        }
+        .stat-box.c .stat-num { color: var(--green); }
+        .stat-box.w .stat-num { color: var(--accent2); }
+        .stat-box.s .stat-num { color: var(--muted); }
+        .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .marking-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+        @media(max-width:768px){
+            .test-layout { grid-template-columns: 1fr; }
+            .q-panel { margin-right: 0; margin-bottom: 16px; }
+            .side-panel { position: static; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-title">⚡ JEE MAINS PRACTICE</div>
+    <div id="studentNameDisplay" class="header-meta"></div>
+    <div class="timer-box" id="timerBox">45:00</div>
+</div>
+
+<!-- START -->
+<div id="startScreen">
+    <h2>JEE Practice Test</h2>
+    <p style="color:var(--muted);font-size:13px;">Enter your name and begin the test</p>
+    <div class="info-grid">
+        <div class="info-item"><strong>30</strong>Questions</div>
+        <div class="info-item"><strong>45 min</strong>Duration</div>
+        <div class="info-item"><strong>+4</strong>Correct answer</div>
+        <div class="info-item"><strong>−1</strong>Wrong (MCQ only)</div>
+    </div>
+    <input type="text" id="nameInput" placeholder="Your Full Name" autocomplete="off">
+    <button class="btn-start" onclick="startTest()">START TEST →</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px;">Integer type questions carry +4, no negative marking.</p>
+</div>
+
+<!-- TEST -->
+<div id="testScreen">
+    <div class="test-layout">
+        <!-- Question area -->
+        <div class="q-panel">
+            <div class="q-header">
+                <span class="q-num" id="qNumLabel">Q1</span>
+                <span class="q-type-badge" id="qTypeBadge"></span>
+            </div>
+            <img id="qImage" class="q-img" src="" alt="Question">
+
+            <!-- MCQ -->
+            <div id="mcqOptions" class="options">
+                <div class="option" id="optA" onclick="selectMCQ('A')"><span class="opt-letter">A</span><span>Option A</span></div>
+                <div class="option" id="optB" onclick="selectMCQ('B')"><span class="opt-letter">B</span><span>Option B</span></div>
+                <div class="option" id="optC" onclick="selectMCQ('C')"><span class="opt-letter">C</span><span>Option C</span></div>
+                <div class="option" id="optD" onclick="selectMCQ('D')"><span class="opt-letter">D</span><span>Option D</span></div>
+            </div>
+
+            <!-- Integer -->
+            <div id="intInput" class="int-input-wrap" style="display:none;">
+                <label>Enter your integer answer (non-negative integer, 0–9999):</label>
+                <input type="number" class="int-input" id="intAnswer" min="0" max="9999" placeholder="0"
+                    oninput="saveInteger()">
+                <div class="int-hint">📌 No negative marking for integer type questions.</div>
+            </div>
+
+            <div class="nav-row">
+                <button class="nav-btn btn-prev" id="prevBtn" onclick="navigate(-1)">← Prev</button>
+                <button class="nav-btn btn-clear" onclick="clearAnswer()">Clear</button>
+                <button class="nav-btn btn-next" id="nextBtn" onclick="navigate(1)">Next →</button>
+                <button class="nav-btn btn-submit" id="submitBtn" onclick="confirmSubmit()">Submit Test</button>
+            </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="side-panel">
+            <div class="side-title">QUESTION PALETTE</div>
+            <div class="q-grid" id="qGrid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="leg-dot leg-answered"></div>Answered</div>
+                <div class="legend-item"><div class="leg-dot leg-active"></div>Current</div>
+                <div class="legend-item"><div class="leg-dot leg-unattempted"></div>Not visited</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen">
+    <div class="result-card">
+        <div class="result-title">Test Completed!</div>
+        <div class="student-name-result" id="resultName"></div>
+        <div class="score-display" id="finalScore">0</div>
+        <div class="score-out">out of 120 marks</div>
+        <div class="stats-row">
+            <div class="stat-box c"><div class="stat-num" id="cCount">0</div><div class="stat-label">Correct</div></div>
+            <div class="stat-box w"><div class="stat-num" id="wCount">0</div><div class="stat-label">Wrong</div></div>
+            <div class="stat-box s"><div class="stat-num" id="sCount">0</div><div class="stat-label">Skipped</div></div>
+        </div>
+        <div class="marking-note">Scoring: +4 correct · −1 wrong MCQ · 0 wrong integer</div>
+    </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  QUESTIONS  (type: "mcq" or "integer")
+//  For integer questions, correctAnswer is a number (string also works)
+// ─────────────────────────────────────────────
+const questions = [
+    { id: 1,  image: "question1.png",  type: "mcq",     correctAnswer: "D" },
+    { id: 2,  image: "question2.png",  type: "mcq",     correctAnswer: "D" },
+    { id: 3,  image: "question3.png",  type: "mcq",     correctAnswer: "D" },
+    { id: 4,  image: "question4.png",  type: "mcq",     correctAnswer: "C" },
+    { id: 5,  image: "question5.png",  type: "integer",     correctAnswer: "4" },
+    { id: 6,  image: "question6.png",  type: "mcq",     correctAnswer: "D" },
+    { id: 7,  image: "question7.png",  type: "mcq",     correctAnswer: "A" },
+    { id: 8,  image: "question8.png",  type: "mcq",     correctAnswer: "A" },
+    { id: 9,  image: "question9.png",  type: "mcq",     correctAnswer: "B" },
+    { id: 10, image: "question10.png", type: "mcq",     correctAnswer: "B" },
+    { id: 11, image: "question11.png", type: "mcq",     correctAnswer: "C" },
+    { id: 12, image: "question12.png", type: "mcq",     correctAnswer: "C" },
+    { id: 13, image: "question13.png", type: "integer",     correctAnswer: "3" },
+    { id: 14, image: "question14.png", type: "mcq",     correctAnswer: "A" },
+    { id: 15, image: "question15.png", type: "mcq",     correctAnswer: "D" },
+    { id: 16, image: "question16.png", type: "mcq",     correctAnswer: "A" },
+    { id: 17, image: "question17.png", type: "mcq",     correctAnswer: "D" },
+    { id: 18, image: "question18.png", type: "mcq",     correctAnswer: "B" },
+    { id: 19, image: "question19.png", type: "mcq",     correctAnswer: "A" },
+    { id: 20, image: "question20.png", type: "mcq",     correctAnswer: "A" },
+    { id: 21, image: "question21.png", type: "mcq",     correctAnswer: "C" },
+    { id: 22, image: "question22.png", type: "mcq",     correctAnswer: "B" },
+    { id: 23, image: "question23.png", type: "mcq",     correctAnswer: "B" },
+    { id: 24, image: "question24.png", type: "mcq",     correctAnswer: "C" },
+    { id: 25, image: "question25.png", type: "mcq",     correctAnswer: "A" },
+    { id: 26, image: "question26.png", type: "integer", correctAnswer: "10" }, // ← integer example
+    { id: 27, image: "question27.png", type: "mcq",     correctAnswer: "B" },
+    { id: 28, image: "question28.png", type: "integer", correctAnswer: "3"  }, // ← integer example
+    { id: 29, image: "question29.png", type: "mcq",     correctAnswer: "D" },
+    { id: 30, image: "question30.png", type: "integer", correctAnswer: "8"  }, // ← integer example
+];
+
+// ─────────────────────────────────────────────
+let cur = 0;
+let answers = {};        // { index: "A"/"B"/"C"/"D" or "42" }
+let timerInterval = null;
+let timeLeft = 45 * 60;
+let studentName = "";
+
+// ── START ──
+function startTest() {
+    studentName = document.getElementById('nameInput').value.trim();
+    if (!studentName) { alert('Please enter your name'); return; }
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('testScreen').style.display = 'block';
+    document.getElementById('timerBox').style.display = 'block';
+    document.getElementById('studentNameDisplay').textContent = '👤 ' + studentName;
+
+    buildGrid();
+    showQuestion(0);
+    startTimer();
+}
+
+// ── GRID ──
+function buildGrid() {
+    const grid = document.getElementById('qGrid');
+    grid.innerHTML = '';
+    questions.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'q-dot';
+        d.textContent = i + 1;
+        d.onclick = () => showQuestion(i);
+        grid.appendChild(d);
+    });
+}
+
+function updateGrid() {
+    const dots = document.querySelectorAll('.q-dot');
+    dots.forEach((d, i) => {
+        d.className = 'q-dot';
+        if (answers[i] !== undefined && answers[i] !== '') d.classList.add('answered');
+        if (i === cur) d.classList.add('active');
+    });
+}
+
+// ── SHOW QUESTION ──
+function showQuestion(idx) {
+    cur = idx;
+    const q = questions[idx];
+
+    document.getElementById('qNumLabel').textContent = 'Q' + (idx + 1);
+    document.getElementById('qImage').src = q.image;
+
+    const badge = document.getElementById('qTypeBadge');
+    if (q.type === 'integer') {
+        badge.textContent = 'INTEGER TYPE';
+        badge.className = 'q-type-badge badge-int';
+        document.getElementById('mcqOptions').style.display = 'none';
+        document.getElementById('intInput').style.display = 'block';
+        // restore saved integer
+        document.getElementById('intAnswer').value = (answers[idx] !== undefined) ? answers[idx] : '';
+    } else {
+        badge.textContent = 'MCQ';
+        badge.className = 'q-type-badge badge-mcq';
+        document.getElementById('mcqOptions').style.display = 'flex';
+        document.getElementById('intInput').style.display = 'none';
+        // restore selected option
+        ['A','B','C','D'].forEach(l => {
+            document.getElementById('opt'+l).classList.toggle('selected', answers[idx] === l);
+        });
+    }
+
+    // nav buttons
+    document.getElementById('prevBtn').disabled = idx === 0;
+    const isLast = idx === questions.length - 1;
+    document.getElementById('nextBtn').style.display = isLast ? 'none' : 'inline-block';
+    document.getElementById('submitBtn').style.display = isLast ? 'inline-block' : 'none';
+
+    updateGrid();
+}
+
+// ── SELECT MCQ ──
+function selectMCQ(letter) {
+    answers[cur] = letter;
+    ['A','B','C','D'].forEach(l => {
+        document.getElementById('opt'+l).classList.toggle('selected', l === letter);
+    });
+    updateGrid();
+}
+
+// ── SAVE INTEGER ──
+function saveInteger() {
+    const val = document.getElementById('intAnswer').value.trim();
+    if (val === '') {
+        delete answers[cur];
+    } else {
+        answers[cur] = val;
+    }
+    updateGrid();
+}
+
+// ── CLEAR ──
+function clearAnswer() {
+    delete answers[cur];
+    if (questions[cur].type === 'mcq') {
+        ['A','B','C','D'].forEach(l => document.getElementById('opt'+l).classList.remove('selected'));
+    } else {
+        document.getElementById('intAnswer').value = '';
+    }
+    updateGrid();
+}
+
+// ── NAVIGATE ──
+function navigate(dir) {
+    const next = cur + dir;
+    if (next >= 0 && next < questions.length) showQuestion(next);
+}
+
+// ── TIMER ──
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        const m = Math.floor(timeLeft / 60);
+        const s = timeLeft % 60;
+        const tb = document.getElementById('timerBox');
+        tb.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        if (timeLeft <= 300) tb.classList.add('warn');
+        if (timeLeft <= 0) { clearInterval(timerInterval); submitTest(); }
+    }, 1000);
+}
+
+// ── SUBMIT ──
+function confirmSubmit() {
+    const attempted = Object.keys(answers).length;
+    const skipped = questions.length - attempted;
+    if (skipped > 0) {
+        if (!confirm(`You have ${skipped} unanswered question(s). Submit anyway?`)) return;
+    }
+    submitTest();
+}
+
+function submitTest() {
+    clearInterval(timerInterval);
+    let correct = 0, wrong = 0, skipped = 0;
+
+    questions.forEach((q, i) => {
+        const ans = answers[i];
+        if (ans === undefined || ans === '') {
+            skipped++;
+        } else if (String(ans).trim().toUpperCase() === String(q.correctAnswer).trim().toUpperCase()) {
+            correct++;
+        } else {
+            wrong++;
+        }
+    });
+
+    // Integer wrong = 0 penalty, MCQ wrong = -1
+    let score = 0;
+    questions.forEach((q, i) => {
+        const ans = answers[i];
+        if (ans === undefined || ans === '') return;
+        if (String(ans).trim().toUpperCase() === String(q.correctAnswer).trim().toUpperCase()) {
+            score += 4;
+        } else if (q.type === 'mcq') {
+            score -= 1;
+        }
+        // integer wrong → 0 change
+    });
+
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('cCount').textContent = correct;
+    document.getElementById('wCount').textContent = wrong;
+    document.getElementById('sCount').textContent = skipped;
+    document.getElementById('resultName').textContent = '👤 ' + studentName;
+
+    document.getElementById('testScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+}
+</script>
+</body>
+</html>
